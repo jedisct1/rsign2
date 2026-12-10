@@ -4,5 +4,6 @@
 *.pub
 *.rsign
 *.minisig
+*.minisig2
 Cargo.lock
 testfile.txt

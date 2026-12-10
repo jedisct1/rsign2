@@ -1,19 +1,12 @@
 # rsign2
 
-A Rust implementation of [Minisign](https://jedisct1.github.io/minisign/).
+A Rust implementation of [Minisign](https://jedisct1.github.io/minisign/), with post-quantum SLH-DSA signatures as well as Ed25519 signatures.
 
-All signatures produced by `rsign` can be verified with `minisign` and `minizign` including trusted comments, and vice versa.
+All signatures produced by `rsign` can be verified with `minisign` and `minizign`, and vice versa.
 
-In Rust, signatures can also be verified with the [minisign-verify](https://docs.rs/minisign-verify) crate.
+In Rust, Ed25519 signatures can also be verified with the [minisign-verify](https://docs.rs/minisign-verify) crate.
 
-`rsign2` is a maintained fork of [`rsign`](https://docs.rs/crate/rsign/), originally written by Daniel Rangel.
-
-Main differences with rsign:
-
-- `rsign2` is written in pure Rust.
-- `rsign2` has way less dependencies.
-- `rsign2` includes bug fixes and improvements.
-- `rsign2` supports WebAssembly.
+`rsign2` was originally a fork of [`rsign`](https://docs.rs/crate/rsign/), originally written by Daniel Rangel.
 
 ## API documentation
 
@@ -29,7 +22,17 @@ Main differences with rsign:
 rsign generate
 ```
 
-Generates a new key pair. The public key is stored in `rsign.pub` by default. The secret key will be written at `~/.rsign/rsign.key`. You can change the default paths with `-p` and `-s` respectively.
+Generates a new SLH-DSA key pair.
+
+SLH-DSA (SLH-DSA-SHA2-128s) is a post-quantum signature scheme, at the cost of much larger signatures: a signature file is about 10 KB, instead of about 300 bytes with Ed25519.
+
+The public key is stored in `rsign2.pub` by default, and the secret key is written to `~/.rsign/rsign2.key`.
+
+You can change the default paths with `-p` and `-s` respectively.
+
+Use `-E` (`--ed25519`) to create an Ed25519 key pair instead.
+
+It is stored in `rsign.pub` and `~/.rsign/rsign.key` by default, so both key pairs can live side by side.
 
 Use `-W` to create a key without a password, or `--unencrypted` to store the secret key without any encryption at all (useful for CI pipelines).
 
@@ -41,7 +44,19 @@ Use `-f` to overwrite an existing key pair.
 rsign sign myfile.txt
 ```
 
-Sign `myfile.txt` with your secret key. Files are prehashed automatically, so there is no size limit.
+Sign `myfile.txt` with your secret key.
+
+By default, the signature is written to `myfile.txt.minisig2`, or to `myfile.txt.minisig` with an Ed25519 key.
+Files are prehashed automatically, so there is no size limit.
+
+`~/.rsign/rsign2.key` is used by default, or `~/.rsign/rsign.key` if `rsign2.key` doesn't exist.
+If you have both, add `-E` to sign with `rsign.key` instead:
+
+```sh
+rsign sign -E myfile.txt
+```
+
+To sign with a key stored elsewhere, of either type, use `-s` instead.
 
 You can add a signed trusted comment with:
 
@@ -52,7 +67,7 @@ rsign sign myfile.txt -t "my trusted comment"
 ### Verifying
 
 ```sh
-rsign verify myfile.txt -p rsign.pub
+rsign verify myfile.txt -p rsign2.pub
 ```
 
 Or use a public key string directly:
@@ -61,7 +76,16 @@ Or use a public key string directly:
 rsign verify myfile.txt -P <public key string>
 ```
 
-If the signature file has a custom name (other than `myfile.txt.minisig`):
+Without `-p` or `-P`, `rsign2.pub` is read from the current directory, or `rsign.pub` if it is the only one there.
+
+By default, the signature is read from `myfile.txt.minisig2` with an SLH-DSA key, and from `myfile.txt.minisig` with an Ed25519 key.
+If both public keys are there, verify an Ed25519 signature with:
+
+```sh
+rsign verify myfile.txt -p rsign.pub
+```
+
+If the signature file isn't at the default path for the key, use `-x`:
 
 ```sh
 rsign verify myfile.txt -P <public key string> -x mysignature.file

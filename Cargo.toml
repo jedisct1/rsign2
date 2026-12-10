@@ -1,24 +1,27 @@
 [package]
 name = "rsign2"
-version = "0.6.7"
+version = "0.7.0"
 edition = "2018"
 authors = [
     "Frank Denis <github@pureftpd.org>",
     "Daniel Rangel <daniel@rangel.in>",
 ]
-description = "Minisign-compatible command-line tool for Ed25519 file signing, signature verification, and key generation in pure Rust."
+description = "Minisign-compatible command-line tool for file signing, signature verification, and key generation in pure Rust, with post-quantum SLH-DSA and Ed25519 signatures."
 license = "MIT"
 readme = "README.md"
 categories = ["command-line-utilities", "cryptography"]
-keywords = ["minisign", "signing", "signatures", "ed25519", "cli"]
+keywords = ["minisign", "slh-dsa", "ed25519", "signatures", "cli"]
 repository = "https://github.com/jedisct1/rsign2"
 
 [dependencies]
-clap = { version = "4.6.7", features = ["std", "cargo", "wrap_help", "string"] }
-minisign = "0.9.1"
+clap = { version = "4.6.10", features = ["std", "cargo", "wrap_help", "string"] }
+minisign = "0.11.0"
 
 [target.'cfg(any(windows, unix))'.dependencies]
-dirs = "6.0.0"
+dirs = "7.0.0"
+
+[profile.dev.package."*"]
+opt-level = 3
 
 [profile.release]
 lto = true

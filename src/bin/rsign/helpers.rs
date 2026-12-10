@@ -94,6 +94,15 @@ where
     Ok(BufWriter::new(file))
 }
 
+// A broken symlink or a file we can't read isn't missing.
+// That way the user hears about it, instead of rsign quietly picking the other key.
+pub fn path_is_missing<P>(path: P) -> bool
+where
+    P: AsRef<Path>,
+{
+    matches!(std::fs::symlink_metadata(path), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+}
+
 pub fn unix_timestamp() -> u64 {
     let start = SystemTime::now();
     let since_the_epoch = start
