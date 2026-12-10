@@ -12,6 +12,7 @@ readme = "README.md"
 categories = ["command-line-utilities", "cryptography"]
 keywords = ["minisign", "slh-dsa", "ed25519", "signatures", "cli"]
 repository = "https://github.com/jedisct1/rsign2"
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 [dependencies]
 clap = { version = "4.6.10", features = ["std", "cargo", "wrap_help", "string"] }
